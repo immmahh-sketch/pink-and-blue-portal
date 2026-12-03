@@ -464,7 +464,7 @@ function renderCalendar(v) {
 
   const b = by[dayKey(S.sel)] || { ev: [], sh: [], jb: [] };
   const items = [
-    ...b.sh.map((s) => ({ at: new Date(s.starts_at).getTime(), html: `<div class="item"><div class="bar"><i style="background:${colorOf(s.lane)}"></i></div><div><div class="t">🛠 ${esc(person(s.lane).name)} shift</div><div class="muted">${fmtTime(new Date(s.starts_at))} – ${fmtTime(new Date(s.ends_at))} · Planday</div></div></div>` })),
+    ...b.sh.map((s) => ({ at: new Date(s.starts_at).getTime(), html: `<div class="item ${s.user_id === S.session.user.id && s.source === 'planday' ? 'click' : ''}" ${s.user_id === S.session.user.id && s.source === 'planday' ? `data-sh="${s.id}"` : ''}><div class="bar"><i style="background:${colorOf(s.lane)}"></i></div><div><div class="t">🛠 ${esc(person(s.lane).name)} shift</div><div class="muted">${fmtTime(new Date(s.starts_at))} – ${fmtTime(new Date(s.ends_at))} · Planday${s.user_id === S.session.user.id && s.source === 'planday' ? ' · click to change' : ''}</div></div></div>` })),
     ...b.ev.map((e) => ({ at: e.all_day ? 0 : new Date(e.starts_at).getTime(), html: `<div class="item click" data-ev="${e.id}"><div class="bar">${e.who === 'both' ? `<i style="background:${colorOf('pink')}"></i><i style="background:${colorOf('blue')}"></i>` : `<i style="background:${colorOf(e.who)}"></i>`}</div><div><div class="t">${esc(e.title)}</div><div class="muted">${e.all_day ? 'All day' : fmtTime(new Date(e.starts_at)) + (e.ends_at ? ' – ' + fmtTime(new Date(e.ends_at)) : '')} · ${e.who === 'both' ? `${esc(person('pink').name)} + ${esc(person('blue').name)}` : esc(person(e.who).name)}</div>${e.notes ? `<div class="muted" style="font-size:14px">${esc(e.notes)}</div>` : ''}</div></div>` })),
     ...b.jb.map((j) => ({ at: new Date(j.deadline).getTime(), html: `<div class="item click" data-job="${j.id}"><div class="bar"><i style="background:${j.lane ? colorOf(j.lane) : '#9A93AD'}"></i></div><div><div class="t">🧹 ${esc(j.title)}</div><div class="muted">Job · ${j.lane ? esc(person(j.lane).name) : 'not assigned yet'}</div></div></div>` })),
   ].sort((a, b2) => a.at - b2.at);
@@ -494,6 +494,7 @@ function renderCalendar(v) {
   v.querySelectorAll('.cell').forEach((c) => c.addEventListener('click', () => { const [y, mo, d] = c.dataset.day.split('-').map(Number); S.sel = new Date(y, mo - 1, d); S.gamesOpen = false; if (S.sel.getMonth() !== m.getMonth()) S.month = new Date(y, mo - 1, 1); render(); }));
   v.querySelectorAll('[data-ev]').forEach((el) => el.addEventListener('click', () => editEvent(S.events.find((e) => e.id === el.dataset.ev))));
   v.querySelectorAll('[data-job]').forEach((el) => el.addEventListener('click', () => editJob(el.dataset.job)));
+  v.querySelectorAll('[data-sh]').forEach((el) => el.addEventListener('click', () => editShift(S.shifts.find((x) => x.id === el.dataset.sh))));
   v.querySelector('[data-act="games"]')?.addEventListener('click', () => { S.gamesOpen = !S.gamesOpen; render(); });
   v.querySelectorAll('[data-fx]').forEach((el) => el.addEventListener('click', () => showTable(S.fixtures.find((f) => f.id === el.dataset.fx))));
 }
@@ -522,6 +523,47 @@ function editEvent(ev) {
       const { error } = await q; if (error) return fail(error); closeDialog(); refresh(true);
     });
     dlg.querySelector('#edel')?.addEventListener('click', async () => { if (!confirm('Delete this event?')) return; const { error } = await sb.from('pb_events').delete().eq('id', ev.id); if (error) return fail(error); closeDialog(); refresh(true); });
+  });
+}
+
+// Change one of YOUR Planday shifts. The new times are sent to Planday by the pb-planday function, and every attempt is logged.
+async function callPlanday(body) {
+  const { data, error } = await sb.functions.invoke('pb-planday', { body });
+  if (error) { let msg = error.message; try { const b = await error.context?.json(); if (b?.error) msg = b.error; } catch {} return msg; }
+  return data?.error || null;
+}
+async function shiftLogHTML() {
+  const { data } = await sb.from('pb_shift_changes').select('*').eq('family_id', S.familyId).order('created_at', { ascending: false }).limit(15);
+  const rng = (a, b) => (a && b ? `${fmtDay(new Date(a))} ${fmtTime(new Date(a))}–${fmtTime(new Date(b))}` : '');
+  return (data || []).length ? data.map((c) => `<div class="row" style="display:block;margin-bottom:6px"><div class="t">${c.kind === 'check' ? 'Access test' : 'Shift change'} · ${c.ok ? '✅ sent to Planday' : '❌ failed'}</div>
+    <div class="muted">${esc(username(c.user_id))} · ${fmtDay(new Date(c.created_at))} ${fmtTime(new Date(c.created_at))}</div>
+    ${c.kind === 'change' ? `<div>${rng(c.old_start, c.old_end)} → ${rng(c.new_start, c.new_end)}</div>` : ''}${!c.ok && c.note ? `<div style="color:var(--red,#E5484D)">${esc(c.note)}</div>` : ''}</div>`).join('') : '<div class="muted">Nothing yet.</div>';
+}
+function editShift(sh) {
+  if (!sh) return;
+  openDialog(`<h3>Change my shift</h3>
+    <div class="muted">This sends the new times to Planday, so it changes your real shift there.</div>
+    <label>Starts</label><input id="ss" type="datetime-local" step="300" value="${inputDT(new Date(sh.starts_at))}">
+    <label>Finishes</label><input id="se" type="datetime-local" step="300" value="${inputDT(new Date(sh.ends_at))}">
+    <div class="actions"><button class="btn ghost small" id="stest">Test that Planday allows changes</button><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn" id="ssave">Save to Planday</button></div>
+    <h4 style="margin:18px 0 8px;color:var(--muted)">SHIFT CHANGES MADE FROM PINK AND BLUE</h4><div id="slog" class="muted">Loading…</div>`, async (dlg) => {
+    const paintLog = async () => { dlg.querySelector('#slog').innerHTML = await shiftLogHTML(); };
+    paintLog();
+    dlg.querySelector('#ssave').addEventListener('click', async () => {
+      const a = new Date(dlg.querySelector('#ss').value); const b = new Date(dlg.querySelector('#se').value);
+      if (isNaN(a) || isNaN(b)) return toast('Pick the start and finish times.');
+      if (b <= a) return toast('The finish must be after the start.');
+      if (!confirm(`Change your real Planday shift to ${fmtLongDay(a)}, ${fmtTime(a)} – ${fmtTime(b)}?`)) return;
+      const btn = dlg.querySelector('#ssave'); btn.disabled = true;
+      const err = await callPlanday({ action: 'update_shift', shift_id: sh.id, starts_at: a.toISOString(), ends_at: b.toISOString() });
+      btn.disabled = false; await paintLog();
+      if (err) return toast('Planday did not change it: ' + err);
+      toast('Your shift has been changed in Planday.'); closeDialog(); refresh(true);
+    });
+    dlg.querySelector('#stest').addEventListener('click', async () => {
+      const err = await callPlanday({ action: 'check_write', shift_id: sh.id }); await paintLog();
+      toast(err ? 'Planday said no: ' + err : 'Planday allows changes (the shift was re-saved unchanged).');
+    });
   });
 }
 
@@ -611,7 +653,7 @@ function renderFamily(v) {
     <div class="card" style="margin-bottom:14px"><div class="muted">Family code (to join in the phone app)</div><div style="font-size:34px;font-weight:900;letter-spacing:8px">${esc(S.family?.invite_code || '')}</div>
       <div class="muted" style="margin-top:8px">People: ${S.members.map((m) => esc(m.username)).join(', ') || '—'}</div></div>
     <div class="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))">${card('pink')}${card('blue')}</div>
-    <div class="muted" style="margin-top:16px">Caricatures, Planday shifts, notifications and alarms are managed in the phone app.</div>`;
+    <div class="muted" style="margin-top:16px">Caricatures, linking Planday, notifications and alarms are managed in the phone app. Your own Planday shifts can be changed from the Calendar.</div>`;
   v.querySelectorAll('[data-name]').forEach((i) => i.addEventListener('change', async () => { const n = i.value.trim(); if (!n) return; const { error } = await sb.from('pb_people').update({ name: n }).eq('id', i.dataset.name); if (error) return fail(error); refresh(true); }));
   v.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('click', async () => {
     const p = S.people.find((x) => x.id === b.dataset.pid); const cn = COLOR_NAMES[PALETTE.indexOf(b.dataset.color)];
