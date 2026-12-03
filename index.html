@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pink and Blue</title>
+<meta name="description" content="Pink and Blue family jobs, calendar, reminders and rewards on your laptop.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+  :root {
+    --pink: #F06BA8; --blue: #4A90E2; --ink: #2B2340; --muted: #7C7592; --bg: #FFF9FC; --card: #fff; --line: #EDE6F2;
+    --red: #E5484D; --green: #2FB67C; --amber: #F5A524; --purple: #8E7CC3; --shadow: 0 2px 10px rgba(43,35,64,.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #F3EEFB; --muted: #A79FBD; --bg: #17121F; --card: #231C30; --line: #35294A; --shadow: 0 2px 10px rgba(0,0,0,.35); }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h1, h2, h3 { margin: 0; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .btn { border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 800; background: var(--purple); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.small { padding: 6px 12px; font-size: 14px; border-radius: 10px; }
+  .btn.danger { background: #FDECEC; color: var(--red); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  input, select, textarea { width: 100%; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 12px 0 4px; }
+  .card { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 14px; }
+
+  /* sign in */
+  #login { max-width: 400px; margin: 10vh auto; padding: 0 16px; text-align: center; }
+  #login h1 { font-size: 40px; font-weight: 900; margin-bottom: 4px; }
+  #login .card { text-align: left; margin-top: 22px; }
+  .p { color: var(--pink); } .b { color: var(--blue); }
+
+  /* app shell */
+  #app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  nav { background: var(--card); border-right: 1px solid var(--line); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+  nav .brand { font-size: 22px; font-weight: 900; padding: 4px 10px 14px; }
+  nav button.tab { text-align: left; background: none; border: 0; border-radius: 12px; padding: 11px 12px; font-weight: 800; color: var(--muted); font-size: 16px; }
+  nav button.tab.on { background: var(--bg); color: var(--ink); box-shadow: inset 4px 0 0 var(--purple); }
+  nav .grow { flex: 1; }
+  nav .who { font-size: 13px; color: var(--muted); padding: 6px 10px; }
+  main { padding: 22px 28px 60px; min-width: 0; }
+  .top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .top h2 { font-size: 28px; font-weight: 900; flex: 1; }
+  #banner { background: #FDECEC; color: var(--red); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-weight: 700; }
+
+  /* jobs */
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .col h3 { font-size: 20px; font-weight: 900; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .col .count { font-size: 14px; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .face { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; }
+  .add { display: flex; gap: 8px; margin-bottom: 12px; }
+  .add input { border-width: 2px; }
+  .job { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 12px; margin-bottom: 10px; border-left: 6px solid var(--accent, var(--purple)); }
+  .job.done { opacity: .55; }
+  .job .ring { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--accent, var(--purple)); background: none; margin-top: 1px; padding: 0; }
+  .job.done .ring { background: var(--accent, var(--purple)); color: #fff; font-weight: 900; line-height: 20px; }
+  .job .body { flex: 1; min-width: 0; cursor: pointer; }
+  .job .t { font-weight: 700; overflow-wrap: anywhere; }
+  .job .meta { font-size: 13px; font-weight: 800; margin-top: 2px; }
+  .job .note { font-size: 14px; color: var(--muted); margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .job .more { flex: none; background: none; border: 0; color: var(--muted); font-size: 20px; line-height: 1; padding: 2px 6px; }
+  .overdue { color: var(--red); } .today { color: #E08A00; }
+  .showdone { background: none; border: 0; color: var(--muted); font-weight: 700; padding: 6px 0; }
+
+  /* calendar */
+  .calwrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 22px; align-items: start; }
+  .monthbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .monthbar h3 { flex: 1; text-align: center; font-size: 22px; font-weight: 900; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .dow { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); padding: 4px 0; }
+  .cell { position: relative; background: var(--card); border: 2px solid transparent; border-radius: 12px; min-height: 76px; padding: 6px 4px 4px; text-align: center; box-shadow: var(--shadow); }
+  .cell.out { opacity: .45; }
+  .cell.sel { border-color: var(--ink); }
+  .cell.today .n { background: var(--purple); color: #fff; }
+  .cell.clash { border-color: var(--red); }
+  .cell .n { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; font-weight: 800; }
+  .dots { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin-top: 4px; min-height: 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.both { background: linear-gradient(90deg, var(--pink) 50%, var(--blue) 50%); }
+  .sq { width: 11px; height: 11px; border: 1.5px solid #000; border-radius: 2px; display: inline-block; }
+  .dia { width: 8px; height: 8px; background: var(--amber); transform: rotate(45deg); display: inline-block; margin: 1px 2px; }
+  .crests { position: absolute; top: 2px; right: 2px; display: flex; flex-direction: column; gap: 1px; }
+  .crests img { width: 15px; height: 15px; object-fit: contain; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; font-size: 13px; color: var(--muted); align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend img { width: 14px; height: 14px; }
+  .item { display: flex; gap: 12px; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 12px; margin-bottom: 10px; border: 2px solid transparent; }
+  .item.clash { border-color: var(--red); }
+  .item .bar { width: 6px; border-radius: 3px; align-self: stretch; flex: none; overflow: hidden; display: flex; flex-direction: column; }
+  .item .bar i { flex: 1; }
+  .item .t { font-weight: 800; }
+  .item.click { cursor: pointer; }
+  .clashbox { background: #FDECEC; border: 1.5px solid var(--red); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; color: var(--red); }
+  .clashbox div { color: var(--ink); margin-top: 2px; font-size: 14px; }
+  .gamebar { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #D9D9D9; border-radius: 18px; padding: 5px 12px; background: var(--card); margin-bottom: 8px; cursor: pointer; }
+  .gamebar img { width: 26px; height: 26px; object-fit: contain; }
+  .game { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1.5px solid #D9D9D9; border-radius: 14px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
+  .game img { width: 40px; height: 40px; object-fit: contain; }
+
+  /* lists */
+  .row { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 10px; }
+  .row .grow { flex: 1; min-width: 0; }
+  .row .t { font-weight: 800; overflow-wrap: anywhere; }
+  .prog { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 10px; }
+  .prog i { display: block; height: 100%; border-radius: 6px; }
+  table.league { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.league th { text-align: right; color: var(--muted); font-size: 12px; padding: 4px 6px; }
+  table.league td { text-align: right; padding: 5px 6px; border-top: 1px solid var(--line); }
+  table.league td.team, table.league th.team { text-align: left; }
+  table.league td.team img { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; }
+  table.league tr.mine td { background: rgba(142,124,195,.12); font-weight: 800; }
+
+  /* dialogs */
+  dialog { border: 0; border-radius: 20px; padding: 20px; width: min(520px, 94vw); background: var(--card); color: var(--ink); box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  dialog::backdrop { background: rgba(30,20,50,.45); }
+  dialog h3 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+  .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .actions .grow { flex: 1; }
+  .seg { display: flex; gap: 8px; }
+  .seg button { flex: 1; padding: 9px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); font-weight: 800; }
+  .seg button.on { color: #fff; border-color: transparent; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .swatches button { width: 30px; height: 30px; border-radius: 50%; border: 0; }
+  .swatches button.on { outline: 3px solid var(--ink); }
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 12px; font-weight: 700; z-index: 99; }
+
+  @media (max-width: 1000px) {
+    #app { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); }
+    nav .brand, nav .grow, nav .who { display: none; }
+    .cols, .calwrap { grid-template-columns: 1fr; }
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="login" class="hidden">
+  <h1><span class="p">Pink</span> and <span class="b">Blue</span></h1>
+  <div class="muted">Family jobs, calendar, reminders and rewards</div>
+  <form id="loginForm" class="card" autocomplete="on">
+    <label for="email" style="margin-top:0">Email</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div id="loginErr" class="overdue" style="margin-top:10px;font-weight:700"></div>
+    <div class="actions"><button class="btn grow" id="loginBtn" type="submit">Sign in</button></div>
+    <div class="muted" style="font-size:13px;margin-top:12px">Use the same email and password as the phone app. New accounts are made in the phone app.</div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <nav>
+    <div class="brand"><span class="p">Pink</span> <span class="b">&amp;</span> <span class="b">Blue</span></div>
+    <button class="tab" data-tab="jobs">📝 Jobs</button>
+    <button class="tab" data-tab="calendar">📅 Calendar</button>
+    <button class="tab" data-tab="reminders">⏰ Reminders</button>
+    <button class="tab" data-tab="rewards">🏆 Rewards</button>
+    <button class="tab" data-tab="family">👨‍👩‍👧 Family</button>
+    <div class="grow"></div>
+    <div class="who" id="who"></div>
+    <button class="tab" id="refresh">↻ Refresh</button>
+    <button class="tab" id="signout">Sign out</button>
+  </nav>
+  <main>
+    <div id="banner" class="hidden"></div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toast" class="hidden"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
+
+const SUPABASE_URL = 'https://qrihcvanmkdsaojuhasm.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFyaWhjdmFubWtkc2FvanVoYXNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzNDIyNTgsImV4cCI6MjEwMDkxODI1OH0.zM43U_TV9OvHT9IpnJB9LUHei5CHezTdANvswo37lZY'; // public by design: every table is protected by login + row-level security
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+const PALETTE = ['#F06BA8', '#E5484D', '#F5A524', '#2FB67C', '#4A90E2', '#7C5CFC', '#14B8C4', '#8B6B4A'];
+const COLOR_NAMES = ['Pink', 'Red', 'Orange', 'Green', 'Blue', 'Purple', 'Teal', 'Brown'];
+const CLUBS = [
+  { key: 'ncl', id: '361', short: 'Newcastle', logo: 'assets/newcastle.png' },
+  { key: 'sun', id: '366', short: 'Sunderland', logo: 'assets/sunderland.png' },
+];
+
+// ---------- helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const two = (n) => String(n).padStart(2, '0');
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const dayKey = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+const fmtTime = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+const fmtDay = (d) => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const fmtLongDay = (d) => `${DAYS_LONG[d.getDay()]} ${d.getDate()} ${MONTHS_LONG[d.getMonth()]}`;
+const inputDate = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+const inputDT = (d) => `${inputDate(d)}T${fmtTime(d)}`;
+const hasTime = (iso) => { const d = new Date(iso); return !(d.getHours() === 23 && d.getMinutes() === 59); };
+function deadlineLabel(iso) {
+  const now = new Date(); const d = new Date(iso);
+  if (d < now) { const days = Math.max(1, Math.round((startOfDay(now) - startOfDay(d)) / 86400000)); return { text: days <= 1 && sameDay(d, now) ? 'Overdue' : `Overdue ${days}d`, cls: 'overdue' }; }
+  if (sameDay(d, now)) return { text: 'Due today', cls: 'today' };
+  if (sameDay(d, addDays(now, 1))) return { text: 'Due tomorrow', cls: '' };
+  return { text: `Due ${fmtDay(d)}`, cls: '' };
+}
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 3200); }
+const fail = (e) => { console.error(e); toast(e?.message || 'Something went wrong. Try again.'); };
+
+// ---------- state ----------
+const S = { session: null, familyId: null, family: null, people: [], jobs: [], events: [], shifts: [], challenges: [], reminders: [], members: [],
+  tab: 'jobs', month: null, sel: startOfDay(new Date()), showDone: { pink: false, blue: false, centre: false }, fixtures: [], gamesOpen: false, repeatsHint: true };
+const person = (lane) => S.people.find((p) => p.lane === lane) || { lane, name: lane === 'pink' ? 'Pink' : 'Blue', color: lane === 'pink' ? '#F06BA8' : '#4A90E2' };
+const colorOf = (lane) => (lane === 'pink' || lane === 'blue' ? person(lane).color : 'var(--purple)');
+const username = (uid) => (S.members.find((m) => m.user_id === uid)?.username) || 'someone';
+
+// ---------- data ----------
+async function loadAll() {
+  const fid = S.familyId; const day = 86400000;
+  const [jobs, people, ch, ev, sh, fam, rem, mem] = await Promise.all([
+    sb.from('pb_jobs').select('*').eq('family_id', fid).or(`completed_at.is.null,completed_at.gte.${new Date(Date.now() - 90 * day).toISOString()}`).order('created_at', { ascending: false }).limit(600),
+    sb.from('pb_people').select('*').eq('family_id', fid),
+    sb.from('pb_challenges').select('*').eq('family_id', fid).order('created_at', { ascending: false }).limit(60),
+    sb.from('pb_events').select('*').eq('family_id', fid).gte('starts_at', new Date(Date.now() - 60 * day).toISOString()).order('starts_at').limit(800),
+    sb.from('pb_shifts').select('*').eq('family_id', fid).gte('starts_at', new Date(Date.now() - 60 * day).toISOString()).order('starts_at').limit(800),
+    sb.from('pb_families').select('*').eq('id', fid).maybeSingle(),
+    sb.from('pb_reminders').select('*').eq('family_id', fid).gte('remind_at', new Date(Date.now() - 2 * day).toISOString()).order('remind_at').limit(300),
+    sb.from('pb_members').select('user_id').eq('family_id', fid),
+  ]);
+  const bad = [jobs, people, ch, ev, sh, fam, rem].find((r) => r.error);
+  if (bad) throw bad.error;
+  S.jobs = jobs.data || []; S.people = people.data || []; S.challenges = ch.data || []; S.events = ev.data || []; S.shifts = sh.data || [];
+  S.family = fam.data; S.reminders = rem.data || [];
+  const ids = (mem.data || []).map((m) => m.user_id);
+  if (ids.length) { const pr = await sb.from('pb_profiles').select('user_id,username').in('user_id', ids); S.members = pr.data || []; }
+}
+async function refresh(quiet) {
+  try { await loadAll(); render(); if (!quiet) toast('Up to date'); } catch (e) { showProblem(e); }
+}
+function showProblem(e) {
+  const m = String(e?.message || e || '');
+  const b = $('#banner'); b.classList.remove('hidden');
+  b.textContent = /restricted|quota|egress/i.test(m) ? 'The Pink and Blue service is currently restricted by Supabase (usage limits), so nothing can load. It needs a plan change on the Supabase account.' : `Could not load: ${m}`;
+}
+
+// football fixtures (Newcastle + Sunderland), shared feed with the phone app
+async function loadFixtures() {
+  try {
+    const map = new Map();
+    await Promise.all(CLUBS.map(async (c) => {
+      const base = `https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/${c.id}/schedule`;
+      const [a, b] = await Promise.all([fetch(base).then((r) => r.json()).catch(() => null), fetch(base + '?fixture=true').then((r) => r.json()).catch(() => null)]);
+      for (const j of [a, b]) for (const e of (j?.events || [])) {
+        const comp = e.competitions?.[0]; if (!comp) continue;
+        const home = comp.competitors.find((x) => x.homeAway === 'home'); const away = comp.competitors.find((x) => x.homeAway === 'away'); if (!home || !away) continue;
+        const state = comp.status?.type?.state || 'pre';
+        const sc = (x) => x?.score?.displayValue ?? (typeof x?.score === 'string' ? x.score : null);
+        const st = String(e.seasonType?.name || ''); const round = st && !/^\d{4}/.test(st) ? st : '';
+        const f = map.get(e.id) || { id: e.id, ours: [] };
+        Object.assign(f, { start: new Date(e.date).toISOString(), home: home.team?.displayName, away: away.team?.displayName, venue: comp.venue?.fullName || '', state,
+          comp: [e.league?.name || (/friendly/i.test(st) ? 'Friendly' : ''), round].filter(Boolean).join(' · '), score: state !== 'pre' && sc(home) != null && sc(away) != null ? `${sc(home)}–${sc(away)}` : null });
+        if (!f.ours.includes(c.key)) f.ours.push(c.key);
+        map.set(e.id, f);
+      }
+    }));
+    S.fixtures = [...map.values()].sort((a, b) => a.start.localeCompare(b.start));
+    if (S.tab === 'calendar') render();
+  } catch (e) { console.warn('fixtures', e); }
+}
+
+// ---------- shell ----------
+function setAuthView(signedIn) { $('#login').classList.toggle('hidden', signedIn); $('#app').classList.toggle('hidden', !signedIn); }
+
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  S.session = data.session;
+  if (!S.session) return setAuthView(false);
+  const mem = await sb.from('pb_members').select('family_id').eq('user_id', S.session.user.id).maybeSingle();
+  if (mem.error) { setAuthView(true); return showProblem(mem.error); }
+  if (!mem.data) { setAuthView(true); $('#view').innerHTML = '<div class="card">This account is not in a family yet. Open the phone app, then choose "Join a family" or create one, and come back here.</div>'; return; }
+  S.familyId = mem.data.family_id;
+  setAuthView(true);
+  const prof = await sb.from('pb_profiles').select('username').eq('user_id', S.session.user.id).maybeSingle();
+  $('#who').textContent = `Signed in as ${prof.data?.username || S.session.user.email}`;
+  const t = new Date(); S.month = new Date(t.getFullYear(), t.getMonth(), 1);
+  await refresh(true);
+  loadFixtures();
+}
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); const btn = $('#loginBtn'); btn.disabled = true; $('#loginErr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim().toLowerCase(), password: $('#pw').value });
+  btn.disabled = false;
+  if (error) { $('#loginErr').textContent = /restricted|quota/i.test(error.message) ? 'The service is restricted by Supabase right now (usage limits).' : error.message; return; }
+  $('#pw').value = ''; boot();
+});
+$('#signout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+$('#refresh').addEventListener('click', () => { refresh(false); loadFixtures(); });
+document.querySelectorAll('nav .tab[data-tab]').forEach((b) => b.addEventListener('click', () => { S.tab = b.dataset.tab; render(); }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.familyId) refresh(true); });
+setInterval(() => { if (!document.hidden && S.familyId && !$('#dlg').open) refresh(true); }, 90000);
+
+function render() {
+  document.querySelectorAll('nav .tab[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
+  const v = $('#view');
+  if (!S.familyId) return;
+  $('#banner').classList.add('hidden');
+  ({ jobs: renderJobs, calendar: renderCalendar, reminders: renderReminders, rewards: renderRewards, family: renderFamily }[S.tab])(v);
+}
+
+// ---------- dialogs ----------
+function openDialog(html, wire) {
+  const d = $('#dlg'); d.innerHTML = html; if (!d.open) d.showModal();
+  d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => d.close()));
+  wire?.(d);
+}
+const closeDialog = () => $('#dlg').close();
+$('#dlg').addEventListener('click', (e) => { if (e.target === $('#dlg')) closeDialog(); });
+
+function faceHTML(p, size = 34) {
+  if (p.caricature_url) return `<img class="face" style="width:${size}px;height:${size}px" src="${esc(p.caricature_url)}" alt="">`;
+  return `<span class="face" style="width:${size}px;height:${size}px;background:${esc(p.color)}">${esc((p.name || '?').charAt(0).toUpperCase())}</span>`;
+}
+
+// ---------- jobs ----------
+function renderJobs(v) {
+  const cols = [
+    { key: 'pink', title: `${person('pink').name} jobs`, p: person('pink') },
+    { key: 'blue', title: `${person('blue').name} jobs`, p: person('blue') },
+    { key: 'centre', title: 'Not yet assigned', p: null },
+  ];
+  const html = cols.map((c) => {
+    const mine = (j) => (c.key === 'centre' ? !j.lane : j.lane === c.key);
+    const open = S.jobs.filter((j) => !j.completed_at && mine(j)).sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
+    const done = S.jobs.filter((j) => j.completed_at && mine(j) && Date.now() - new Date(j.completed_at) < 7 * 86400000).sort((a, b) => b.completed_at.localeCompare(a.completed_at));
+    const accent = c.p ? c.p.color : 'var(--purple)';
+    const rows = (list, isDone) => list.map((j) => {
+      const dl = j.deadline && !isDone ? deadlineLabel(j.deadline) : null;
+      return `<div class="job ${isDone ? 'done' : ''}" style="--accent:${accent}" data-job="${j.id}">
+        <button class="ring" data-act="${isDone ? 'undo' : 'done'}" data-id="${j.id}" title="${isDone ? 'Undo' : 'Mark done'}">${isDone ? '✓' : ''}</button>
+        <div class="body" data-act="edit" data-id="${j.id}">
+          <div class="t">${j.recurring_id ? '🔁 ' : ''}${esc(j.title)}</div>
+          ${dl ? `<div class="meta ${dl.cls}">${dl.cls === 'overdue' ? '⚠️ ' : '⏰ '}${esc(dl.text)}${hasTime(j.deadline) ? ' ' + fmtTime(new Date(j.deadline)) : ''}</div>` : ''}
+          ${j.notes ? `<div class="note">📝 ${esc(j.notes)}</div>` : ''}
+        </div>
+        <button class="more" data-act="edit" data-id="${j.id}" title="Edit">⋯</button>
+      </div>`;
+    }).join('');
+    return `<section class="col" style="--accent:${accent}">
+      <h3>${c.p ? faceHTML(c.p) : '📝'} ${esc(c.title)}</h3>
+      <div class="count">${open.length} to do</div>
+      <form class="add" data-lane="${c.key}"><input placeholder="${c.key === 'centre' ? 'New job…' : `New ${esc(c.p.name.toLowerCase())} job…`}" maxlength="200" style="border-color:${accent}"><button class="btn" style="background:${accent}">＋</button></form>
+      ${rows(open, false) || '<div class="muted" style="margin-bottom:10px">Nothing to do 🎉</div>'}
+      ${done.length ? `<button class="showdone" data-act="toggledone" data-col="${c.key}">${S.showDone[c.key] ? '▼' : '▶'} Done this week (${done.length})</button>${S.showDone[c.key] ? rows(done, true) : ''}` : ''}
+    </section>`;
+  }).join('');
+  v.innerHTML = `<div class="top"><h2>Jobs</h2></div><div class="cols">${html}</div>`;
+
+  v.querySelectorAll('form.add').forEach((f) => f.addEventListener('submit', async (e) => {
+    e.preventDefault(); const inp = f.querySelector('input'); const t = inp.value.trim(); if (!t) return;
+    const lane = f.dataset.lane === 'centre' ? null : f.dataset.lane;
+    inp.disabled = true;
+    const { error } = await sb.from('pb_jobs').insert({ family_id: S.familyId, title: t, lane, created_by: S.session.user.id });
+    inp.disabled = false; if (error) return fail(error);
+    inp.value = ''; await refresh(true);
+  }));
+  v.querySelectorAll('[data-act]').forEach((el) => el.addEventListener('click', (e) => {
+    e.stopPropagation(); const id = el.dataset.id; const act = el.dataset.act;
+    if (act === 'done') completeJob(id); else if (act === 'undo') undoJob(id); else if (act === 'edit') editJob(id);
+    else if (act === 'toggledone') { S.showDone[el.dataset.col] = !S.showDone[el.dataset.col]; render(); }
+  }));
+}
+async function completeJob(id, byLane) {
+  const j = S.jobs.find((x) => x.id === id); if (!j) return;
+  const patch = { completed_at: new Date().toISOString(), completed_by: S.session.user.id };
+  if (byLane && byLane !== j.lane) patch.lane = byLane;
+  Object.assign(j, patch); render();
+  const { error } = await sb.from('pb_jobs').update(patch).eq('id', id);
+  if (error) { fail(error); return refresh(true); }
+  sb.functions.invoke('pb-notify', { body: { job_id: id } }).catch(() => {});
+  setTimeout(() => refresh(true), 2500);
+}
+async function undoJob(id) {
+  const j = S.jobs.find((x) => x.id === id); if (!j) return;
+  j.completed_at = null; j.completed_by = null; render();
+  const { error } = await sb.from('pb_jobs').update({ completed_at: null, completed_by: null }).eq('id', id);
+  if (error) fail(error);
+}
+function editJob(id) {
+  const j = S.jobs.find((x) => x.id === id); if (!j) return;
+  const pk = person('pink'); const bl = person('blue');
+  const d = j.deadline ? new Date(j.deadline) : null;
+  let lane = j.lane || 'none';
+  openDialog(`<h3>Edit job</h3>
+    <label>What needs doing?</label><input id="jt" maxlength="200" value="${esc(j.title)}">
+    <label>Notes</label><textarea id="jn" rows="4" maxlength="2000">${esc(j.notes || '')}</textarea>
+    <label>Whose job?</label>
+    <div class="seg" id="jl"><button data-l="pink">${esc(pk.name)}</button><button data-l="blue">${esc(bl.name)}</button><button data-l="none">Not yet</button></div>
+    <label>Deadline (optional)</label>
+    <div style="display:flex;gap:8px"><input id="jd" type="date" value="${d ? inputDate(d) : ''}"><input id="jtm" type="time" value="${d && hasTime(j.deadline) ? fmtTime(d) : ''}" placeholder="any time"></div>
+    <div class="actions">
+      ${j.completed_at ? '' : `<button class="btn ghost small" id="doneby" title="Mark it done, credited to the other person">✓ Done by the other one</button>`}
+      <button class="btn danger small" id="jdel">Delete</button><span class="grow"></span>
+      <button class="btn ghost" data-close>Cancel</button><button class="btn" id="jsave">Save</button>
+    </div>`, (dlg) => {
+    const paint = () => dlg.querySelectorAll('#jl button').forEach((b) => { const on = b.dataset.l === lane; b.classList.toggle('on', on); b.style.background = on ? (b.dataset.l === 'pink' ? pk.color : b.dataset.l === 'blue' ? bl.color : '#9A93AD') : ''; });
+    paint(); dlg.querySelectorAll('#jl button').forEach((b) => b.addEventListener('click', () => { lane = b.dataset.l; paint(); }));
+    dlg.querySelector('#jsave').addEventListener('click', async () => {
+      const t = dlg.querySelector('#jt').value.trim(); if (!t) return toast('Type what needs doing.');
+      let deadline = null; const dv = dlg.querySelector('#jd').value; const tv = dlg.querySelector('#jtm').value;
+      if (dv) { const [y, m, dd] = dv.split('-').map(Number); const x = new Date(y, m - 1, dd, 23, 59, 0, 0); if (tv) { const [hh, mm] = tv.split(':').map(Number); x.setHours(hh, mm, 0, 0); } deadline = x.toISOString(); }
+      const { error } = await sb.from('pb_jobs').update({ title: t, notes: dlg.querySelector('#jn').value.trim() || null, lane: lane === 'none' ? null : lane, deadline }).eq('id', id);
+      if (error) return fail(error); closeDialog(); refresh(true);
+    });
+    dlg.querySelector('#jdel').addEventListener('click', async () => {
+      if (!confirm('Delete this job?')) return;
+      const { error } = await sb.from('pb_jobs').delete().eq('id', id); if (error) return fail(error); closeDialog(); refresh(true);
+    });
+    dlg.querySelector('#doneby')?.addEventListener('click', () => {
+      const other = j.lane === 'pink' ? 'blue' : 'pink'; closeDialog();
+      if (confirm(`Mark "${j.title}" done by ${person(other).name}? It moves to their list and counts towards their rewards.`)) completeJob(id, other);
+    });
+  });
+}
+
+// ---------- calendar ----------
+const isShiftEv = (e) => !e.all_day && (e.who === 'pink' || e.who === 'blue') && /\bshift\b/i.test(e.title);
+function gamesOn(d) { const k = dayKey(d); return S.fixtures.filter((f) => dayKey(new Date(f.start)) === k); }
+const clubsOn = (fs) => CLUBS.filter((c) => fs.some((f) => f.ours.includes(c.key)));
+
+function renderCalendar(v) {
+  const m = S.month; const lead = (m.getDay() + 6) % 7; const gridStart = addDays(m, -lead);
+  const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
+  const by = {}; const slot = (k) => (by[k] ||= { ev: [], sh: [], jb: [] });
+  S.events.forEach((e) => slot(dayKey(new Date(e.starts_at))).ev.push(e));
+  S.shifts.forEach((s) => slot(dayKey(new Date(s.starts_at))).sh.push(s));
+  S.jobs.forEach((j) => { if (j.deadline && !j.completed_at) slot(dayKey(new Date(j.deadline))).jb.push(j); });
+  const who = (w) => (w === 'both' ? '<span class="dot both"></span>' : `<span class="dot" style="background:${colorOf(w)}"></span>`);
+
+  const grid = cells.map((d) => {
+    const b = by[dayKey(d)]; const inM = d.getMonth() === m.getMonth(); const cl = clubsOn(gamesOn(d));
+    const sqs = [];
+    if (b) { if (b.sh.some((s) => s.lane === 'pink') || b.ev.some((e) => isShiftEv(e) && e.who === 'pink')) sqs.push('pink'); if (b.sh.some((s) => s.lane === 'blue') || b.ev.some((e) => isShiftEv(e) && e.who === 'blue')) sqs.push('blue'); }
+    return `<div class="cell ${inM ? '' : 'out'} ${sameDay(d, S.sel) ? 'sel' : ''} ${sameDay(d, new Date()) ? 'today' : ''}" data-day="${dayKey(d)}">
+      ${cl.length ? `<div class="crests">${cl.map((c) => `<img src="${c.logo}" alt="${c.short}" ${cl.length > 1 ? 'style="width:11px;height:11px"' : ''}>`).join('')}</div>` : ''}
+      <span class="n">${d.getDate()}</span>
+      <div class="dots">${b ? b.ev.filter((e) => !isShiftEv(e)).slice(0, 3).map((e) => who(e.who)).join('') : ''}${sqs.map((l) => `<span class="sq" style="background:${colorOf(l)}"></span>`).join('')}${b && b.jb.length ? '<span class="dia"></span>' : ''}</div>
+    </div>`;
+  }).join('');
+
+  const b = by[dayKey(S.sel)] || { ev: [], sh: [], jb: [] };
+  const items = [
+    ...b.sh.map((s) => ({ at: new Date(s.starts_at).getTime(), html: `<div class="item"><div class="bar"><i style="background:${colorOf(s.lane)}"></i></div><div><div class="t">🛠 ${esc(person(s.lane).name)} shift</div><div class="muted">${fmtTime(new Date(s.starts_at))} – ${fmtTime(new Date(s.ends_at))} · Planday</div></div></div>` })),
+    ...b.ev.map((e) => ({ at: e.all_day ? 0 : new Date(e.starts_at).getTime(), html: `<div class="item click" data-ev="${e.id}"><div class="bar">${e.who === 'both' ? `<i style="background:${colorOf('pink')}"></i><i style="background:${colorOf('blue')}"></i>` : `<i style="background:${colorOf(e.who)}"></i>`}</div><div><div class="t">${esc(e.title)}</div><div class="muted">${e.all_day ? 'All day' : fmtTime(new Date(e.starts_at)) + (e.ends_at ? ' – ' + fmtTime(new Date(e.ends_at)) : '')} · ${e.who === 'both' ? `${esc(person('pink').name)} + ${esc(person('blue').name)}` : esc(person(e.who).name)}</div>${e.notes ? `<div class="muted" style="font-size:14px">${esc(e.notes)}</div>` : ''}</div></div>` })),
+    ...b.jb.map((j) => ({ at: new Date(j.deadline).getTime(), html: `<div class="item click" data-job="${j.id}"><div class="bar"><i style="background:${j.lane ? colorOf(j.lane) : '#9A93AD'}"></i></div><div><div class="t">🧹 ${esc(j.title)}</div><div class="muted">Job · ${j.lane ? esc(person(j.lane).name) : 'not assigned yet'}</div></div></div>` })),
+  ].sort((a, b2) => a.at - b2.at);
+  const games = gamesOn(S.sel);
+  const gamesHTML = games.length ? `<div><span class="gamebar" data-act="games">${clubsOn(games).map((c) => `<img src="${c.logo}" alt="${c.short}">`).join('')}<span class="muted">${S.gamesOpen ? '▲' : '▼'}</span></span>
+    ${S.gamesOpen ? games.map((f) => `<div class="game" data-fx="${f.id}">${f.ours.map((k) => `<img src="${CLUBS.find((c) => c.key === k).logo}" alt="">`).join('')}<div><div class="t"><b>${esc(f.score ? `${f.home} ${f.score} ${f.away}` : `${f.home} v ${f.away}`)}</b></div><div class="muted">${f.state === 'post' ? 'Full time' : f.state === 'in' ? 'Live now' : 'Kick-off ' + fmtTime(new Date(f.start))}${f.venue ? ' · ' + esc(f.venue) : ''}</div>${f.comp ? `<div class="muted" style="font-size:12px">${esc(f.comp)}</div>` : ''}<div style="color:var(--purple);font-size:12px;font-weight:800">Click for the Premier League table ›</div></div></div>`).join('') : ''}</div>` : '';
+
+  v.innerHTML = `<div class="top"><h2>Calendar</h2><button class="btn" id="newev">＋ Event</button></div>
+    <div class="calwrap">
+      <div>
+        <div class="monthbar"><button class="btn ghost small" id="pm">‹</button><h3>${MONTHS_LONG[m.getMonth()]} ${m.getFullYear()}</h3><button class="btn ghost small" id="tdy">Today</button><button class="btn ghost small" id="nm">›</button></div>
+        <div class="grid">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<div class="dow">${d}</div>`).join('')}${grid}</div>
+        <div class="legend"><span><span class="dot" style="background:${colorOf('pink')}"></span>${esc(person('pink').name)}</span><span><span class="dot" style="background:${colorOf('blue')}"></span>${esc(person('blue').name)}</span><span><span class="dot both"></span>Both</span>
+          <span><span class="sq" style="background:${colorOf('pink')}"></span><span class="sq" style="background:${colorOf('blue')}"></span>Shift</span><span><span class="dia"></span>Job due</span>${CLUBS.map((c) => `<span><img src="${c.logo}" alt="">${c.short}</span>`).join('')}</div>
+      </div>
+      <div>
+        <h3 style="font-size:22px;font-weight:900;margin-bottom:10px">${fmtLongDay(S.sel)}</h3>
+        ${gamesHTML}
+        ${items.length ? items.map((i) => i.html).join('') : (games.length ? '' : '<div class="muted">Nothing planned.</div>')}
+        <div class="actions"><button class="btn" id="newev2">＋ Event on this day</button></div>
+      </div>
+    </div>`;
+  $('#pm').onclick = () => { S.month = new Date(m.getFullYear(), m.getMonth() - 1, 1); render(); };
+  $('#nm').onclick = () => { S.month = new Date(m.getFullYear(), m.getMonth() + 1, 1); render(); };
+  $('#tdy').onclick = () => { const t = new Date(); S.month = new Date(t.getFullYear(), t.getMonth(), 1); S.sel = startOfDay(t); render(); };
+  $('#newev').onclick = $('#newev2').onclick = () => editEvent(null);
+  v.querySelectorAll('.cell').forEach((c) => c.addEventListener('click', () => { const [y, mo, d] = c.dataset.day.split('-').map(Number); S.sel = new Date(y, mo - 1, d); S.gamesOpen = false; if (S.sel.getMonth() !== m.getMonth()) S.month = new Date(y, mo - 1, 1); render(); }));
+  v.querySelectorAll('[data-ev]').forEach((el) => el.addEventListener('click', () => editEvent(S.events.find((e) => e.id === el.dataset.ev))));
+  v.querySelectorAll('[data-job]').forEach((el) => el.addEventListener('click', () => editJob(el.dataset.job)));
+  v.querySelector('[data-act="games"]')?.addEventListener('click', () => { S.gamesOpen = !S.gamesOpen; render(); });
+  v.querySelectorAll('[data-fx]').forEach((el) => el.addEventListener('click', () => showTable(S.fixtures.find((f) => f.id === el.dataset.fx))));
+}
+
+function editEvent(ev) {
+  const day = ev ? new Date(ev.starts_at) : S.sel; let who = ev?.who || 'both';
+  const s = ev && !ev.all_day ? new Date(ev.starts_at) : null; const en = ev?.ends_at && !ev.all_day ? new Date(ev.ends_at) : null;
+  openDialog(`<h3>${ev ? 'Edit event' : 'New event'}</h3>
+    <label>What is it?</label><input id="et" maxlength="200" value="${esc(ev?.title || '')}">
+    <label>Who is it for?</label><div class="seg" id="ew"><button data-w="pink">${esc(person('pink').name)}</button><button data-w="both">Both</button><button data-w="blue">${esc(person('blue').name)}</button></div>
+    <label>Date</label><input id="ed" type="date" value="${inputDate(day)}">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="ea" type="checkbox" style="width:auto" ${ev?.all_day ? 'checked' : ''}> All day</label>
+    <div id="times" style="display:flex;gap:8px"><div style="flex:1"><label>Starts</label><input id="es" type="time" value="${s ? fmtTime(s) : '12:00'}"></div><div style="flex:1"><label>Ends (optional)</label><input id="ee" type="time" value="${en ? fmtTime(en) : ''}"></div></div>
+    <label>Notes (optional)</label><textarea id="eno" rows="2" maxlength="1000">${esc(ev?.notes || '')}</textarea>
+    <div class="actions">${ev ? '<button class="btn danger small" id="edel">Delete</button>' : ''}<span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn" id="esave">Save</button></div>`, (dlg) => {
+    const paint = () => dlg.querySelectorAll('#ew button').forEach((b) => { const on = b.dataset.w === who; b.classList.toggle('on', on); b.style.background = on ? (b.dataset.w === 'both' ? 'var(--purple)' : colorOf(b.dataset.w)) : ''; });
+    paint(); dlg.querySelectorAll('#ew button').forEach((b) => b.addEventListener('click', () => { who = b.dataset.w; paint(); }));
+    const tgl = () => { dlg.querySelector('#times').style.display = dlg.querySelector('#ea').checked ? 'none' : 'flex'; }; tgl(); dlg.querySelector('#ea').addEventListener('change', tgl);
+    dlg.querySelector('#esave').addEventListener('click', async () => {
+      const title = dlg.querySelector('#et').value.trim(); if (!title) return toast('Give the event a name.');
+      const [y, m, d] = dlg.querySelector('#ed').value.split('-').map(Number); if (!y) return toast('Pick a date.');
+      const all = dlg.querySelector('#ea').checked; let a = new Date(y, m - 1, d, 0, 0, 0, 0); let b = null;
+      if (!all) { const [h1, m1] = (dlg.querySelector('#es').value || '12:00').split(':').map(Number); a.setHours(h1, m1); const ev2 = dlg.querySelector('#ee').value; if (ev2) { const [h2, m2] = ev2.split(':').map(Number); b = new Date(a); b.setHours(h2, m2); if (b <= a) b = addDays(b, 1); } }
+      const row = { title, who, all_day: all, starts_at: a.toISOString(), ends_at: b ? b.toISOString() : null, notes: dlg.querySelector('#eno').value.trim() || null };
+      const q = ev ? sb.from('pb_events').update(row).eq('id', ev.id) : sb.from('pb_events').insert({ ...row, family_id: S.familyId, created_by: S.session.user.id });
+      const { error } = await q; if (error) return fail(error); closeDialog(); refresh(true);
+    });
+    dlg.querySelector('#edel')?.addEventListener('click', async () => { if (!confirm('Delete this event?')) return; const { error } = await sb.from('pb_events').delete().eq('id', ev.id); if (error) return fail(error); closeDialog(); refresh(true); });
+  });
+}
+
+async function showTable(f) {
+  openDialog(`<h3>Premier League table</h3><div class="muted" id="tbl">Loading…</div><div class="actions"><span class="grow"></span><button class="btn ghost" data-close>Close</button></div>`);
+  try {
+    const j = await fetch('https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings').then((r) => r.json());
+    const st = j.children[0].standings; const hi = [f?.home, f?.away];
+    const rows = st.entries.map((e) => { const g = (n) => e.stats.find((s) => s.name === n); return { id: String(e.team.id), name: e.team.displayName, logo: e.team.logos?.[0]?.href, pos: +g('rank').value, p: g('gamesPlayed').value, w: g('wins').value, d: g('ties').value, l: g('losses').value, gd: g('pointDifferential').displayValue, pts: g('points').value }; }).sort((a, b) => a.pos - b.pos);
+    $('#tbl').outerHTML = `<div class="muted" style="margin-bottom:6px">${esc(st.seasonDisplayName || '')}</div><table class="league"><tr><th>#</th><th class="team">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>${rows.map((r) => `<tr class="${CLUBS.some((c) => c.id === r.id) || hi.includes(r.name) ? 'mine' : ''}"><td>${r.pos}</td><td class="team">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}${esc(r.name)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${esc(r.gd)}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table>`;
+  } catch { const t = $('#tbl'); if (t) t.textContent = 'Could not load the table. Check your connection.'; }
+}
+
+// ---------- reminders ----------
+const REPEATS = { never: 'Never', daily: 'Every day', weekdays: 'Weekdays', weekly: 'Weekly', fortnightly: 'Every 2 weeks', monthly: 'Monthly' };
+function renderReminders(v) {
+  const list = S.reminders.filter((r) => new Date(r.remind_at) > new Date(Date.now() - 3600000)).sort((a, b) => a.remind_at.localeCompare(b.remind_at));
+  v.innerHTML = `<div class="top"><h2>Reminders</h2><button class="btn" id="newrem">＋ New reminder</button></div>
+    <div class="card muted" style="margin-bottom:14px">Reminders ring as alarms on the phone of the person they are for. The laptop can add and delete them, and the phone arms the alarm next time the app is opened.</div>
+    ${list.length ? list.map((r) => `<div class="row"><div class="grow"><div class="t">${esc(r.title)}</div><div class="muted">${fmtDay(new Date(r.remind_at))} ${fmtTime(new Date(r.remind_at))} · for ${esc(username(r.for_user))}${r.repeat && r.repeat !== 'never' ? ` · 🔁 ${esc(REPEATS[r.repeat] || r.repeat)}` : ''}${r.armed_at ? '' : ' · not yet set on the phone'}</div></div><button class="btn danger small" data-del="${r.id}">Delete</button></div>`).join('') : '<div class="muted">No upcoming reminders.</div>'}`;
+  $('#newrem').onclick = newReminder;
+  v.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => { if (!confirm('Delete this reminder?')) return; const { error } = await sb.from('pb_reminders').delete().eq('id', b.dataset.del); if (error) return fail(error); refresh(true); }));
+}
+function newReminder() {
+  const d = new Date(Date.now() + 3600000); d.setMinutes(0, 0, 0);
+  openDialog(`<h3>New reminder</h3>
+    <label>Remind me to…</label><input id="rt" maxlength="200">
+    <label>When</label><input id="rw" type="datetime-local" value="${inputDT(d)}">
+    <label>For</label><select id="rf">${S.members.map((m) => `<option value="${m.user_id}" ${m.user_id === S.session.user.id ? 'selected' : ''}>${esc(m.username)}${m.user_id === S.session.user.id ? ' (me)' : ''}</option>`).join('')}</select>
+    <label>Repeat</label><select id="rr">${Object.entries(REPEATS).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select>
+    <div class="actions"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn" id="rs">Save</button></div>`, (dlg) => {
+    dlg.querySelector('#rs').addEventListener('click', async () => {
+      const title = dlg.querySelector('#rt').value.trim(); if (!title) return toast('Say what to remind about.');
+      const at = new Date(dlg.querySelector('#rw').value); if (isNaN(at)) return toast('Pick a date and time.');
+      const rep = dlg.querySelector('#rr').value;
+      const { error } = await sb.from('pb_reminders').insert({ family_id: S.familyId, title, remind_at: at.toISOString(), for_user: dlg.querySelector('#rf').value, created_by: S.session.user.id, repeat: rep });
+      if (error) return fail(error); closeDialog(); refresh(true);
+    });
+  });
+}
+
+// ---------- rewards ----------
+function progress(c) {
+  const since = new Date(c.since).getTime();
+  const n = S.jobs.filter((j) => j.completed_at && new Date(j.completed_at).getTime() >= since && (c.lane === 'all' || j.lane === c.lane)).length;
+  return c.earned_at ? Math.max(n, c.target) : n;
+}
+function renderRewards(v) {
+  const shown = S.challenges.filter((c) => !c.adult || S.family?.adult_rewards);
+  const active = shown.filter((c) => !c.claimed_at); const claimed = shown.filter((c) => c.claimed_at);
+  v.innerHTML = `<div class="top"><h2>Challenges &amp; rewards 🏆</h2><button class="btn" id="newch">＋ New challenge</button></div>
+    ${active.length ? active.map((c) => { const n = progress(c); const earned = !!c.earned_at || n >= c.target; const col = c.lane === 'all' ? 'var(--purple)' : colorOf(c.lane);
+      return `<div class="card" style="margin-bottom:12px;border-left:8px solid ${earned ? 'var(--green)' : col}">
+        <div style="font-size:13px;font-weight:800;color:${col}">${c.target} ${c.lane === 'all' ? 'any' : esc(person(c.lane).name.toLowerCase())} job${c.target > 1 ? 's' : ''}${c.adult ? ' · 🔥 adults only' : ''}</div>
+        <div style="font-size:20px;font-weight:800">${esc(c.reward)}</div>
+        <div class="prog"><i style="width:${Math.min(100, (n / c.target) * 100)}%;background:${earned ? 'var(--green)' : col}"></i></div>
+        <div class="muted" style="margin-top:6px;font-weight:700">${Math.min(n, c.target)} of ${c.target} done</div>
+        <div class="actions" style="margin-top:12px">${earned ? `<button class="btn" style="background:var(--green)" data-redeem="${c.id}">🎉 Earned! Mark as redeemed ✅</button>` : ''}<button class="btn danger small" data-rm="${c.id}">Remove</button></div></div>`; }).join('') : '<div class="card muted">No challenges yet. Try “complete 5 blue jobs to get the takeaway of your choice”.</div>'}
+    ${claimed.length ? `<h3 style="margin:18px 0 8px;color:var(--muted)">Redeemed so far</h3>${claimed.map((c) => `<div class="muted" style="padding:5px 0"><span style="color:var(--green)">✓</span> ${esc(c.reward)} <span style="font-size:12px">(${c.target} ${c.lane === 'all' ? 'any' : esc(person(c.lane).name.toLowerCase())} jobs)</span></div>`).join('')}` : ''}`;
+  $('#newch').onclick = newChallenge;
+  v.querySelectorAll('[data-redeem]').forEach((b) => b.addEventListener('click', async () => { const c = S.challenges.find((x) => x.id === b.dataset.redeem); const { error } = await sb.from('pb_challenges').update({ claimed_at: new Date().toISOString(), earned_at: c.earned_at || new Date().toISOString() }).eq('id', c.id); if (error) return fail(error); refresh(true); }));
+  v.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', async () => { if (!confirm('Remove this challenge?')) return; const { error } = await sb.from('pb_challenges').delete().eq('id', b.dataset.rm); if (error) return fail(error); refresh(true); }));
+}
+function newChallenge() {
+  let lane = 'blue'; let target = 5;
+  openDialog(`<h3>New challenge</h3>
+    <label>Whose jobs count?</label><div class="seg" id="cl"><button data-l="pink">${esc(person('pink').name)}</button><button data-l="all">Either</button><button data-l="blue">${esc(person('blue').name)}</button></div>
+    <label>How many jobs?</label><input id="cn" type="number" min="1" max="100" value="5">
+    <label>The reward</label><textarea id="cr" rows="2" maxlength="200" placeholder="e.g. Takeaway of your choice"></textarea>
+    <div class="actions"><span class="grow"></span><button class="btn ghost" data-close>Cancel</button><button class="btn" id="cs">Start the challenge</button></div>`, (dlg) => {
+    const paint = () => dlg.querySelectorAll('#cl button').forEach((b) => { const on = b.dataset.l === lane; b.classList.toggle('on', on); b.style.background = on ? (b.dataset.l === 'all' ? 'var(--purple)' : colorOf(b.dataset.l)) : ''; });
+    paint(); dlg.querySelectorAll('#cl button').forEach((b) => b.addEventListener('click', () => { lane = b.dataset.l; paint(); }));
+    dlg.querySelector('#cs').addEventListener('click', async () => {
+      target = Math.max(1, Math.min(100, parseInt(dlg.querySelector('#cn').value, 10) || 5)); const reward = dlg.querySelector('#cr').value.trim(); if (!reward) return toast('Type the reward first.');
+      const { error } = await sb.from('pb_challenges').insert({ family_id: S.familyId, lane, target, reward, adult: false, created_by: S.session.user.id });
+      if (error) return fail(error); closeDialog(); refresh(true);
+    });
+  });
+}
+
+// ---------- family ----------
+function renderFamily(v) {
+  const card = (lane) => { const p = person(lane); return `<div class="card" style="border-left:8px solid ${p.color}"><div style="display:flex;gap:14px;align-items:center">${faceHTML(p, 72)}<div><div class="muted" style="font-size:12px;font-weight:800;color:${p.color}">${lane.toUpperCase()} JOBS</div><div style="font-size:22px;font-weight:900">${esc(p.name)}</div></div></div>
+    <label>Name</label><input data-name="${p.id}" maxlength="30" value="${esc(p.name)}">
+    <label>Colour (also renames to the colour, unless you gave a custom name)</label><div class="swatches">${PALETTE.map((c) => `<button data-color="${c}" data-pid="${p.id}" style="background:${c}" class="${p.color === c ? 'on' : ''}" title="${COLOR_NAMES[PALETTE.indexOf(c)]}"></button>`).join('')}</div></div>`; };
+  v.innerHTML = `<div class="top"><h2>${esc(S.family?.name || 'Family')}</h2></div>
+    <div class="card" style="margin-bottom:14px"><div class="muted">Family code (to join in the phone app)</div><div style="font-size:34px;font-weight:900;letter-spacing:8px">${esc(S.family?.invite_code || '')}</div>
+      <div class="muted" style="margin-top:8px">People: ${S.members.map((m) => esc(m.username)).join(', ') || '—'}</div></div>
+    <div class="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))">${card('pink')}${card('blue')}</div>
+    <div class="muted" style="margin-top:16px">Caricatures, Planday shifts, notifications and alarms are managed in the phone app.</div>`;
+  v.querySelectorAll('[data-name]').forEach((i) => i.addEventListener('change', async () => { const n = i.value.trim(); if (!n) return; const { error } = await sb.from('pb_people').update({ name: n }).eq('id', i.dataset.name); if (error) return fail(error); refresh(true); }));
+  v.querySelectorAll('[data-color]').forEach((b) => b.addEventListener('click', async () => {
+    const p = S.people.find((x) => x.id === b.dataset.pid); const cn = COLOR_NAMES[PALETTE.indexOf(b.dataset.color)];
+    const plain = !p.name.trim() || COLOR_NAMES.some((x) => x.toLowerCase() === p.name.trim().toLowerCase());
+    const patch = { color: b.dataset.color }; if (cn && plain) patch.name = cn;
+    const { error } = await sb.from('pb_people').update(patch).eq('id', p.id); if (error) return fail(error); refresh(true);
+  }));
+}
+
+boot().catch((e) => { setAuthView(false); console.error(e); });
+</script>
+</body>
+</html>
